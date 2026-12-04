@@ -1,8 +1,10 @@
-# 刘迪君 · AI 应用开发 / Agent 工程
+# 刘迪君 · 机器人应用开发（Python / ROS 2）· AI 应用开发
 
-深圳 · 全日制本科（计算机科学与技术）· 2 年开发经验
+深圳 / 广州 / 长沙 / 南昌 · 全日制本科（计算机科学与技术）· 1 年 6 个月开发经验（含 1 年实习）
 
 一句话概括我在做的事：**业务规则不交给模型自由发挥——先固化成确定性边界，再让模型在边界里工作。**
+
+**▶ 先看这个：[巡检任务执行回放](https://dijundev.github.io/ros2-inspection-mission/demo/index.html)** —— 不用装 ROS、不用显卡，打开就是一整单巡检的逐事件回放：8 步任务、低电量停车回充、恢复后从断点续跑。
 
 [作品集](https://dijundev.localhost.cc/) · [PDF 版](https://dijundev.localhost.cc/dijundev-portfolio.pdf) · [巡检执行回放](https://dijundev.localhost.cc/replay.html)（不用登录，打开就能看一次完整巡检的逐 tick 轨迹）
 
@@ -42,7 +44,26 @@ A* + 栅格代价膨胀做路径规划，二维栅格仿真，非真机。
 | 注入 34 个故障告警 | 召回 100%，13 轮无注入误报 0 |
 | 10 条坏计划（越权 / 未知点位 / 错配 / 地图过期） | 100% 拦截 |
 
-另有 [ros2-inspection-mission](https://github.com/dijundev/ros2-inspection-mission)：同一套任务语义在 ROS 2 Jazzy + Nav2 + Gazebo 下的执行栈。
+同一套任务语义在真 ROS 2 下的版本见上文 [ros2-inspection-mission](https://github.com/dijundev/ros2-inspection-mission)。
+
+### [ros2-inspection-mission](https://github.com/dijundev/ros2-inspection-mission) · ROS 2 Jazzy 巡检任务执行栈
+
+[![ci](https://github.com/dijundev/ros2-inspection-mission/actions/workflows/ci.yml/badge.svg)](https://github.com/dijundev/ros2-inspection-mission/actions/workflows/ci.yml)
+
+`colcon build` 能过的真 ROS 2 工作空间，不是又一个仿真器：6 个自研接口（2 action / 1 srv / 3 msg，rosidl 生成）、
+8 态终态机（终态无出边）、串行目标队列 + 单写锁、低电量停步回充到 80% 后续跑、每步 `fsync` 落 JSONL 按 `resume_index` 断点续跑。
+计划落地前必过 **Schema → 地图 SHA 指纹 → 点位白名单** 三道校验，任一不过整单拒绝——巡检是合规动作，
+跳过一步而任务显示"成功"，比直接失败危险得多。取消也一样：只置标记，等 `NavigateToPose` 真正停下才退出，
+不让面板显示"已取消"而车还在滑。
+
+| 维度 | 情况 |
+| --- | --- |
+| 核心层 | 纯 Python，不 `import rclpy` —— 114 个 pytest 0.2 秒跑完，不装 ROS 也能跑 |
+| CI | ubuntu-24.04 + Jazzy：`colcon build` 通过、6 接口注册、`ros2 node list` 可发现；Python 3.10 / 3.11 / 3.12 三版本测试 |
+| 无 GPU 也能验 | 内置 fake action server 顶替 Nav2，验证目标接受与取消收敛 |
+| 在线回放 | [dijundev.github.io/ros2-inspection-mission](https://dijundev.github.io/ros2-inspection-mission/demo/index.html) —— 页面数据由 `MissionRunner` 实跑的 `journal.jsonl` 编译，地图与指纹取同仓库资产 |
+
+真机与 Gazebo 渲染我这里跑不了，所以把不依赖 GPU 的部分全做成可验证的：能跑的就是真跑，不能跑的写在 README 的边界一节。
 
 ### [dsl-guard](https://github.com/dijundev/dsl-guard) · 表达式与 SQL 的确定性边界
 
@@ -64,7 +85,7 @@ A* + 栅格代价膨胀做路径规划，二维栅格仿真，非真机。
 
 ## 技术栈
 
-`Python` · `FastAPI` · `LangGraph` · `ROS 2` · `MySQL 8.0` · `Redis` · `Qdrant` · `Elasticsearch` · `sqlglot` · `pytest` · `Docker`
+`Python` · `ROS 2 Jazzy` · `colcon / ament` · `Nav2` · `Gazebo (ros_gz)` · `FastAPI` · `LangGraph` · `MySQL 8.0` · `Redis` · `Qdrant` · `Elasticsearch` · `sqlglot` · `pytest` · `Docker`
 
 ## 找到我
 
